@@ -43,7 +43,7 @@ endpoint, paginé (un portefeuille peut contenir des milliers de trades).
 | side        | enum Side  | client     | oui         | `BUY` ou `SELL` uniquement                           |
 | quantity    | int        | client     | oui         | ≥ 1 (actions entières)                               |
 | price       | BigDecimal | client     | oui         | > 0, au plus 2 décimales                             |
-| tradeDate   | LocalDate  | client     | oui         | pas dans le futur                                    |
+| tradeDate   | LocalDateTime  | client     | oui         | pas dans le futur                                    |
 | createdAt   | Instant    | serveur    | —           | instant d'enregistrement                             |
 
 **Justification des types**
@@ -76,7 +76,7 @@ erDiagram
         String side
         int quantity
         BigDecimal price
-        LocalDate tradeDate
+        LocalDateTime tradeDate
         Instant createdAt
     }
 ```
