@@ -6,6 +6,7 @@ import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTe
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.test.web.servlet.client.RestTestClient;
+import java.net.URI;
 
 
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
@@ -35,6 +36,27 @@ public class PortfolioControllerTest {
         client.get().uri("/portfolios/{id}", 999L)
             .exchange()
             .expectStatus().isNotFound();
+    }
+
+    @Test 
+    void shouldCreatePortfolio() {
+        URI location =client.post().uri("/portfolios")
+            .body(new PortfolioRequest("New Portfolio"))
+            .exchange()
+            .expectStatus().isCreated()
+            .expectHeader().exists("Location")
+            .returnResult(Void.class)
+            .getResponseHeaders()
+            .getLocation();
+
+        client.get().uri(location)
+            .exchange()
+            .expectStatus().isOk()
+            .expectBody()
+            .jsonPath("$.name").isEqualTo("New Portfolio")
+            .jsonPath("$.owner").isEqualTo("Malek");
+        
+            
     }
 
 
