@@ -1,5 +1,7 @@
 package com.malek.tradebook.portfolio;
 
+import org.aspectj.lang.annotation.Before;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
@@ -14,6 +16,11 @@ import java.net.URI;
 public class PortfolioControllerTest {
     @Autowired RestTestClient client;
     @Autowired PortfolioRepository repository;
+
+    @BeforeEach
+    void setUp() {
+        repository.deleteAll();
+    }
 
     @Test
     void shouldReturnPortfolioWhenItExists() {
@@ -57,6 +64,21 @@ public class PortfolioControllerTest {
             .jsonPath("$.owner").isEqualTo("Malek");
         
             
+    }
+
+    @Test 
+    void shouldReturnOnlyPortfoliosOfOwner() {
+        repository.save(new Portfolio("Portfolio 1", "Malek"));
+        repository.save(new Portfolio("Portfolio 2", "Malek"));
+        repository.save(new Portfolio("Portfolio 3", "Other Owner"));
+        
+        client.get().uri("/portfolios?page=0&size=3")
+            .exchange()
+            .expectStatus().isOk()
+            .expectBody()
+            .jsonPath("$.content.length()").isEqualTo(2)
+            .jsonPath("$.content[0].owner").isEqualTo("Malek")
+            .jsonPath("$.content[1].owner").isEqualTo("Malek");
     }
 
 
