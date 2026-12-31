@@ -42,7 +42,7 @@ class PortfolioController {
     @GetMapping
     private ResponseEntity<List<PortfolioResponse>> getAllPortfolios(Pageable pageable) {
         Page<PortfolioResponse> page = repository.findByOwner(DEFAULT_OWNER,
-            PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), pageable.getSortOr(Sort.by("name").ascending())));
+            PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), pageable.getSortOr(Sort.by("id", "name").ascending())));
         return ResponseEntity.ok(page.getContent());
     }
     

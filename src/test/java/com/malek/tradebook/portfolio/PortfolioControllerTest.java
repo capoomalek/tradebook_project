@@ -98,7 +98,7 @@ public class PortfolioControllerTest {
     @Test
     void shouldReturnRequestedPage() {
         for (int i = 1; i <= 10; i++) {
-            repository.save(new Portfolio("Portfolio " + i, "Malek"));
+            repository.save(new Portfolio("Portfolio " + Character.toString((char) (64 + i)), "Malek"));
         }
 
         client.get().uri("/portfolios?page=1&size=3")
@@ -106,9 +106,9 @@ public class PortfolioControllerTest {
             .expectStatus().isOk()
             .expectBody()
             .jsonPath("$.size()").isEqualTo(3)
-            .jsonPath("$[0].name").isEqualTo("Portfolio 4")
-            .jsonPath("$[1].name").isEqualTo("Portfolio 5")
-            .jsonPath("$[2].name").isEqualTo("Portfolio 6");
+            .jsonPath("$[0].name").isEqualTo("Portfolio D")
+            .jsonPath("$[1].name").isEqualTo("Portfolio E")
+            .jsonPath("$[2].name").isEqualTo("Portfolio F");
     }
     
 
