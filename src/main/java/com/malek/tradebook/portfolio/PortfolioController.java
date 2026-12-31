@@ -8,9 +8,14 @@ import org.springframework.web.bind.annotation.RequestMapping;
 
 import java.net.URI;
 
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import java.util.List;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.Page;
 
 
 
@@ -34,6 +39,12 @@ class PortfolioController {
                 .orElse(ResponseEntity.notFound().build());
     }
     
+    @GetMapping
+    private ResponseEntity<List<PortfolioResponse>> getAllPortfolios(Pageable pageable) {
+        Page<PortfolioResponse> page = repository.findByOwner(DEFAULT_OWNER,
+            PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), pageable.getSortOr(Sort.by("name").ascending())));
+        return ResponseEntity.ok(page.getContent());
+    }
     
     @PostMapping
     private ResponseEntity<Void> createPortfolio(@RequestBody PortfolioRequest request,UriComponentsBuilder uriBuilder) {

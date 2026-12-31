@@ -1,6 +1,5 @@
 package com.malek.tradebook.portfolio;
 
-import org.aspectj.lang.annotation.Before;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -76,10 +75,42 @@ public class PortfolioControllerTest {
             .exchange()
             .expectStatus().isOk()
             .expectBody()
-            .jsonPath("$.content.length()").isEqualTo(2)
-            .jsonPath("$.content[0].owner").isEqualTo("Malek")
-            .jsonPath("$.content[1].owner").isEqualTo("Malek");
+            .jsonPath("$.size()").isEqualTo(2)
+            .jsonPath("$[0].owner").isEqualTo("Malek")
+            .jsonPath("$[1].owner").isEqualTo("Malek");
     }
+
+    @Test 
+    void shouldReturnPortfoliosSortedByName(){
+        repository.save(new Portfolio("B", "Malek"));
+        repository.save(new Portfolio("A", "Malek"));
+        repository.save(new Portfolio("C", "Malek"));
+
+        client.get().uri("/portfolios?page=0&size=3&sort=name,asc")
+            .exchange()
+            .expectStatus().isOk()
+            .expectBody()
+            .jsonPath("$[0].name").isEqualTo("A")
+            .jsonPath("$[1].name").isEqualTo("B")
+            .jsonPath("$[2].name").isEqualTo("C");
+    }
+
+    @Test
+    void shouldReturnRequestedPage() {
+        for (int i = 1; i <= 10; i++) {
+            repository.save(new Portfolio("Portfolio " + i, "Malek"));
+        }
+
+        client.get().uri("/portfolios?page=1&size=3")
+            .exchange()
+            .expectStatus().isOk()
+            .expectBody()
+            .jsonPath("$.size()").isEqualTo(3)
+            .jsonPath("$[0].name").isEqualTo("Portfolio 4")
+            .jsonPath("$[1].name").isEqualTo("Portfolio 5")
+            .jsonPath("$[2].name").isEqualTo("Portfolio 6");
+    }
+    
 
 
 }
